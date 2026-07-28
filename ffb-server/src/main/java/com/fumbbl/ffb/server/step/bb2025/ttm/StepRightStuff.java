@@ -35,6 +35,7 @@ import com.fumbbl.ffb.server.IServerJsonOption;
 import com.fumbbl.ffb.server.InjuryResult;
 import com.fumbbl.ffb.server.injury.injuryType.InjuryTypeTTMLanding;
 import com.fumbbl.ffb.server.injury.injuryType.InjuryTypeFumbledKtmApoKo;
+import com.fumbbl.ffb.server.model.DropPlayerContext;
 import com.fumbbl.ffb.server.model.SteadyFootingContext;
 import com.fumbbl.ffb.server.net.ReceivedCommand;
 import com.fumbbl.ffb.server.step.AbstractStepWithReRoll;
@@ -45,12 +46,10 @@ import com.fumbbl.ffb.server.step.StepParameter;
 import com.fumbbl.ffb.server.step.StepParameterKey;
 import com.fumbbl.ffb.server.step.StepParameterSet;
 import com.fumbbl.ffb.server.step.UtilServerSteps;
-import com.fumbbl.ffb.server.step.bb2025.command.RightStuffCommand;
 import com.fumbbl.ffb.server.util.UtilServerInjury;
 import com.fumbbl.ffb.server.util.UtilServerReRoll;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Set;
 
 /**
@@ -114,7 +113,7 @@ public final class StepRightStuff extends AbstractStepWithReRoll {
 					fThrownPlayerId = (String) parameter.getValue();
 					return true;
 				case DROP_THROWN_PLAYER:
-					fDropThrownPlayer = (parameter.getValue() != null) ? (Boolean) parameter.getValue() : false;
+					fDropThrownPlayer = parameter.getValue() != null && (Boolean) parameter.getValue();
 					return true;
 				case PASS_RESULT:
 					passResult = (PassResult) parameter.getValue();
@@ -123,7 +122,7 @@ public final class StepRightStuff extends AbstractStepWithReRoll {
 					oldPlayerState = (PlayerState) parameter.getValue();
 					return true;
 				case USING_SWOOP:
-					usingSwoop = (parameter.getValue() != null) ? (Boolean) parameter.getValue() : false;
+					usingSwoop = parameter.getValue() != null && (Boolean) parameter.getValue();
 					return true;	
 				default:
 					break;
@@ -171,7 +170,7 @@ public final class StepRightStuff extends AbstractStepWithReRoll {
 		FieldCoordinate playerCoordinate = game.getFieldModel().getPlayerCoordinate(thrownPlayer);
 		// skip right stuff step when player has been thrown out of bounds or fell down a trapdoor
 		if ((thrownPlayer != null) && (game.getFieldModel().getPlayerState(thrownPlayer).getBase() == PlayerState.FALLING || playerCoordinate.isBoxCoordinate())) {
-			publishParameter(new StepParameter(StepParameterKey.END_TURN, fThrownPlayerHasBall));
+			publishParameter(new StepParameter(StepParameterKey.END_TURN, true));
 			publishParameter(new StepParameter(StepParameterKey.THROWN_PLAYER_COORDINATE, null)); // avoid reset in end step
 			getResult().setNextAction(StepAction.NEXT_STEP);
 			return;
@@ -253,8 +252,11 @@ public final class StepRightStuff extends AbstractStepWithReRoll {
 		if (!doRoll) {
 			InjuryResult injuryResultThrownPlayer = UtilServerInjury.handleInjury(this, fumbledKtm ? new InjuryTypeFumbledKtmApoKo() : new InjuryTypeTTMLanding(),
 				game.getActingPlayer().getPlayer(), thrownPlayer, playerCoordinate, null, null, ApothecaryMode.THROWN_PLAYER);
-			RightStuffCommand command = new RightStuffCommand(thrownPlayer.getId(), fThrownPlayerHasBall);
-			publishParameter(new StepParameter(StepParameterKey.STEADY_FOOTING_CONTEXT, new SteadyFootingContext(injuryResultThrownPlayer, Collections.singletonList(command))));
+			DropPlayerContext dropPlayerContext = new DropPlayerContext(injuryResultThrownPlayer, fThrownPlayerHasBall, false,
+				null, thrownPlayer.getId(), ApothecaryMode.THROWN_PLAYER, false, false, null, fThrownPlayerHasBall, false,
+				null);
+			publishParameter(new StepParameter(StepParameterKey.STEADY_FOOTING_CONTEXT, new SteadyFootingContext(dropPlayerContext)));
+			publishParameter(new StepParameter(StepParameterKey.THROWN_PLAYER_COORDINATE, null));
 			getResult().setNextAction(StepAction.NEXT_STEP);
 		}
 	}
