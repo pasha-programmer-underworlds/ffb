@@ -3,40 +3,34 @@ package com.fumbbl.ffb.client;
 import com.fumbbl.ffb.ClientMode;
 import com.fumbbl.ffb.CommonProperty;
 import com.fumbbl.ffb.FantasyFootballException;
-import com.fumbbl.ffb.client.dialog.DialogHandler;
-import com.fumbbl.ffb.client.dialog.DialogInformation;
-import com.fumbbl.ffb.client.dialog.DialogLeaveGame;
-import com.fumbbl.ffb.client.dialog.DialogManager;
-import com.fumbbl.ffb.client.dialog.IDialog;
-import com.fumbbl.ffb.client.dialog.IDialogCloseListener;
+import com.fumbbl.ffb.client.animation.ActivePlayerHighlighter;
+import com.fumbbl.ffb.client.dialog.*;
 import com.fumbbl.ffb.client.overlay.sketch.ClientSketchManager;
 import com.fumbbl.ffb.client.sound.SoundEngine;
 import com.fumbbl.ffb.client.state.ClientState;
 import com.fumbbl.ffb.client.state.logic.LogicModule;
 import com.fumbbl.ffb.client.ui.*;
 import com.fumbbl.ffb.client.ui.menu.GameMenuBar;
+import com.fumbbl.ffb.client.ui.strategies.click.ClickStrategyRegistry;
 import com.fumbbl.ffb.client.util.MarkerService;
 import com.fumbbl.ffb.client.util.rng.MouseEntropySource;
 import com.fumbbl.ffb.dialog.DialogId;
 import com.fumbbl.ffb.model.Game;
 import com.fumbbl.ffb.model.GameOptions;
+import com.fumbbl.ffb.model.Player;
 import com.fumbbl.ffb.util.ArrayTool;
 import com.fumbbl.ffb.util.StringTool;
-import com.fumbbl.ffb.client.ui.strategies.click.ClickStrategyRegistry;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.lang.reflect.InvocationTargetException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
 
 import static com.fumbbl.ffb.CommonProperty.SETTING_UI_FULLSCREEN;
 import static com.fumbbl.ffb.IClientPropertyValue.SETTING_UI_FULLSCREEN_OFF;
 import static com.fumbbl.ffb.IClientPropertyValue.SETTING_UI_FULLSCREEN_ON;
 import static com.fumbbl.ffb.client.ClientLayout.getClientLayoutForProperty;
-import static com.fumbbl.ffb.client.FontConfig.Size.*;
+import static com.fumbbl.ffb.client.FontConfig.Size.MEDIUM;
 import static java.awt.Font.PLAIN;
 
 /**
@@ -73,7 +67,8 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 	private final CoordinateConverter coordinateConverter;
 	private final ClientSketchManager sketchManager;
 	private final MarkerService markerService;
-
+	private final ActivePlayerHighlighter activePlayerHighlighter;
+	private final PitchViewPort pitchViewPort;
 
 	public UserInterface(FantasyFootballClient pClient) {
 
@@ -94,7 +89,8 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
         layoutSettings = new LayoutSettings(pClient.getParameters().getLayout(), scale);
 		uiDimensionProvider = new UiDimensionProvider(layoutSettings);
 		pitchDimensionProvider = new PitchDimensionProvider(layoutSettings);
-		coordinateConverter = new CoordinateConverter(uiDimensionProvider, pitchDimensionProvider);
+		pitchViewPort = new PitchViewPort();
+		coordinateConverter = new CoordinateConverter(uiDimensionProvider, pitchDimensionProvider, pitchViewPort);
 		sketchManager = new ClientSketchManager(pClient.getParameters().getCoach(), pitchDimensionProvider);
 		dugoutDimensionProvider = new DugoutDimensionProvider(layoutSettings);
 		fIconCache = new IconCache(getClient());
@@ -128,11 +124,13 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		setResizable(false);
 
 		fScoreBar = new ScoreBarComponent(getClient(), uiDimensionProvider, styleProvider, fontCache);
-		fFieldComponent = new FieldComponent(getClient(), uiDimensionProvider, pitchDimensionProvider, fontCache, sketchManager, styleProvider);
+		fFieldComponent = new FieldComponent(getClient(), uiDimensionProvider, pitchDimensionProvider, fontCache, sketchManager, styleProvider, pitchViewPort);
+		pitchViewPort.setFieldComponent(fFieldComponent);
         fLog = new LogComponent(getClient(), styleProvider, uiDimensionProvider, fontConfigRegistry);
         fChat = new ChatComponent(getClient(), uiDimensionProvider, styleProvider, fontCache, fontConfigRegistry, fIconCache);
         fSideBarHome = new SideBarComponent(getClient(), true, uiDimensionProvider, dugoutDimensionProvider, styleProvider, fontCache, fontConfigRegistry, markerService);
         fSideBarAway = new SideBarComponent(getClient(), false, uiDimensionProvider, dugoutDimensionProvider, styleProvider, fontCache, fontConfigRegistry, markerService);
+		activePlayerHighlighter = ActivePlayerHighlighter.getInstance();
 
 		initComponents(false);
 
@@ -146,6 +144,10 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
         updateFullScreenMode();
     }
 
+    public FontConfigRegistry getFontConfigRegistry() {
+        return fontConfigRegistry;
+    }
+
 	public void initComponents(boolean callInit) {
 		if (fDesktop != null) {
 			getContentPane().remove(fDesktop);
@@ -154,6 +156,10 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		fClient.getActionKeyBindings().addKeyBindings(fDesktop, ActionKeyGroup.RESIZE);
 
 		fFieldComponent.initLayout();
+		activePlayerHighlighter.initialize(getClient(),
+				pitchDimensionProvider,
+				fFieldComponent.getLayerPlayers().getImage(),
+				getPlayerIconFactory());
 		fLog.initLayout();
 		fChat.initLayout();
 		fSideBarHome.initLayout();
@@ -324,6 +330,10 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		return markerService;
 	}
 
+	public PitchViewPort getPitchViewPort() {
+		return pitchViewPort;
+	}
+
 	public GameTitle getGameTitle() {
 		return fGameTitle;
 	}
@@ -480,6 +490,10 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		} else {
 			getStatusReport().reportSocketClosed();
 		}
+	}
+
+	public void setActivePlayer(Player<?> activePlayer) {
+		activePlayerHighlighter.setActivePlayer(activePlayer);
 	}
 
 	public ClickStrategyRegistry getClickStrategyRegistry() {

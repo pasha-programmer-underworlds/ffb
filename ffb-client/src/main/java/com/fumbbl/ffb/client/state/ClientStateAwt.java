@@ -180,38 +180,43 @@ public abstract class ClientStateAwt<T extends LogicModule> extends ClientState<
 					offsetX = -1;
 				}
 
-				Dimension dimension =
+				Dimension originalDimension =
 					pitchDimensionProvider.mapToLocal(coordinate.getX() + offsetX, coordinate.getY() + offsetY, false);
+
+                PitchViewPort pitchViewPort = getClient().getUserInterface().getPitchViewPort();
+                Dimension adoptedToZoomDimension = pitchViewPort.convertToZoomedDimension(originalDimension);
 
 				if (player.isPresent()) {
 					getClient().getUserInterface().getMarkerService()
 						.showMarkerPopup(getClient(), getClient().getUserInterface().getFieldComponent(), player.get(),
-							dimension.width, dimension.height);
+                                adoptedToZoomDimension.width, adoptedToZoomDimension.height);
 
 				} else {
 					getClient().getUserInterface().getMarkerService()
 						.showMarkerPopup(getClient(), getClient().getUserInterface().getFieldComponent(), coordinate,
-							dimension.width, dimension.height);
+                                adoptedToZoomDimension.width, adoptedToZoomDimension.height);
 				}
 			} else {
 				if (isClickable()) {
 					hideSelectSquare();
 					String rightClickProperty = getClient().getProperty(CommonProperty.SETTING_RIGHT_CLICK_END_ACTION);
-					if (logicModule.getActingPlayer().getPlayer() != null && pMouseEvent.getButton() == MouseEvent.BUTTON3 &&
+					int releasedButton = pMouseEvent.getButton();
+					if (logicModule.getActingPlayer().getPlayer() != null && releasedButton == MouseEvent.BUTTON3 &&
 						IClientPropertyValue.SETTING_RIGHT_CLICK_END_ACTION_ON.equals(rightClickProperty)) {
 						if (logicModule.endPlayerActivation()) {
 							getClient().getUserInterface().getFieldComponent().refreshUi();
 						}
 						menuOpen = false;
-					} else if (player.isPresent() && (pMouseEvent.getButton() != MouseEvent.BUTTON3 ||
+					} else if (player.isPresent() && releasedButton != MouseEvent.BUTTON2 && (releasedButton != MouseEvent.BUTTON3 ||
 						ALLOW_RIGHT_CLICK_ON_PLAYER.contains(rightClickProperty))) {
 						if (!menuOpen) {
 							clickOnPlayer(player.get());
 						} else {
 							menuOpen = false;
 						}
-					} else if (pMouseEvent.getButton() != MouseEvent.BUTTON3 ||
-						IClientPropertyValue.SETTING_RIGHT_CLICK_LEGACY_MODE.equals(rightClickProperty)) {
+					} else if (releasedButton != MouseEvent.BUTTON2 &&
+							(releasedButton != MouseEvent.BUTTON3 ||
+									IClientPropertyValue.SETTING_RIGHT_CLICK_LEGACY_MODE.equals(rightClickProperty))) {
 						menuOpen = false;
 						clickOnField(coordinate);
 					}
@@ -250,9 +255,13 @@ public abstract class ClientStateAwt<T extends LogicModule> extends ClientState<
 				if (pitchDimensionProvider.isPitchPortrait()) {
 					offsetX = -1;
 				}
-				Dimension dimension =
-					pitchDimensionProvider.mapToLocal(coordinate.getX() + offsetX, coordinate.getY() + offsetY, false);
-				fPopupMenu.show(getClient().getUserInterface().getFieldComponent(), dimension.width, dimension.height);
+				Dimension originalDimension =
+						pitchDimensionProvider.mapToLocal(coordinate.getX() + offsetX, coordinate.getY() + offsetY, false);
+
+				PitchViewPort pitchViewPort = getClient().getUserInterface().getPitchViewPort();
+				Dimension adoptedToZoomDimension = pitchViewPort.convertToZoomedDimension(originalDimension);
+
+				fPopupMenu.show(getClient().getUserInterface().getFieldComponent(), adoptedToZoomDimension.width, adoptedToZoomDimension.height);
 				menuOpen = true;
 			}
 		}
