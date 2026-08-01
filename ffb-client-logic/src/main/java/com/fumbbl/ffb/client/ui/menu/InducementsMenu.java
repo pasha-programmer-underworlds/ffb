@@ -43,7 +43,7 @@ public class InducementsMenu extends FfbMenu {
                               FontCache fontCache,
                               FontConfigRegistry fontConfigRegistry) {
         super("Inducements", client, dimensionProvider, styleProvider, layoutSettings, fontCache, fontConfigRegistry);
-		cardsMenu = new CardsMenu(client, dimensionProvider, styleProvider, layoutSettings);
+		cardsMenu = new CardsMenu(client, dimensionProvider, styleProvider, layoutSettings, fontCache , fontConfigRegistry);
 		setMnemonic(KeyEvent.VK_I);
 		setEnabled(false);
 	}
