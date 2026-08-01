@@ -8,7 +8,7 @@ import java.util.Arrays;
 public enum TurnMode implements INamedObject {
 
 	REGULAR("regular", true), SETUP("setup"), KICKOFF("kickoff"),
-	PERFECT_DEFENCE("perfectDefence"), SOLID_DEFENCE("solidDefence"),
+	PERFECT_DEFENCE("perfectDefence"), SOLID_DEFENCE("solidDefence"), DWARFEN_WISDOM("dwarfenWisdom"),
 	QUICK_SNAP("quickSnap"), HIGH_KICK("highKick"), START_GAME("startGame"), BLITZ("blitz", true),
 	TOUCHBACK("touchback"), INTERCEPTION("interception"), END_GAME("endGame"),
 	SWARMING("swarming"), KICKOFF_RETURN("kickoffReturn"), WIZARD("wizard"),
@@ -20,7 +20,8 @@ public enum TurnMode implements INamedObject {
 	SELECT_GAZE_TARGET("selectGazeTarget"), SAFE_PAIR_OF_HANDS("safePairOfHands"),
 	SELECT_BLOCK_KIND("selectBlockKind"), BETWEEN_TURNS("betweenTurns", true),
 	TRICKSTER("trickster"),
-	RAIDING_PARTY("raidingParty"), HIT_AND_RUN("hitAndRun"), THEN_I_STARTED_BLASTIN("thenIStartedBlastin");
+	RAIDING_PARTY("raidingParty"), HIT_AND_RUN("hitAndRun"), THEN_I_STARTED_BLASTIN("thenIStartedBlastin"),
+	PLACE_CARRIED_PLAYER("placeCarriedPlayer");
 
 	private final String fName;
 	private final boolean checkForActivePlayers;

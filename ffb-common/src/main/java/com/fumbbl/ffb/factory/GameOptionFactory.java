@@ -189,6 +189,12 @@ public class GameOptionFactory {
 			case INDUCEMENTS_ALWAYS_USE_TREASURY:
 				return new GameOptionBoolean(pOptionId).setDefault(false)
 					.setMessageTrue("Teams will always use treasury instead of petty cash for inducements");
+			case INDUCEMENT_JOSEF_BUGMAN_COST:
+				return new GameOptionInt(pOptionId).setDefault(100000)
+					.setMessage("Josef Bugman can be purchased for $1 gps.");
+			case INDUCEMENT_JOSEF_BUGMAN_MAX:
+				return new GameOptionInt(pOptionId).setDefault(1)
+					.setMessage("Coaches may purchase up to $1 Josef Bugman inducement(s).");
 			case MAX_NR_OF_CARDS:
 				return new GameOptionInt(pOptionId).setDefault(5).setMessage("A maximum of $1 cards can be bought.");
 			case MAX_PLAYERS_IN_WIDE_ZONE:
@@ -376,6 +382,10 @@ public class GameOptionFactory {
 				return new GameOptionBoolean(pOptionId).setDefault(true)
 					.setMessageFalse("Overdog can not spend treasury")
 					.setMessageTrue("Overdog can spend treasury");
+			case INDUCEMENTS_ALLOW_UNDERDOG_SPENDING:
+				return new GameOptionBoolean(pOptionId).setDefault(true)
+					.setMessageFalse("Underdog can not spend treasury")
+					.setMessageTrue("Underdog can spend up to 50k treasury");
 			case ENABLE_TACKLEZONE_OVERLAYS:
 				return new GameOptionBoolean(pOptionId).setDefault(false)
 					.setMessageTrue("Tacklezone overlays are enabled.")
@@ -394,6 +404,10 @@ public class GameOptionFactory {
 				return new GameOptionBoolean(pOptionId).setDefault(true)
 					.setMessageTrue("Animal Savagery lash out ends activation")
 					.setMessageFalse("Animal Savagery lash out does not end activation");
+			case CARRIED_PLAYER_BOUNCES_FROM_CARRIER:
+				return new GameOptionBoolean(pOptionId).setDefault(false)
+					.setMessageFalse("Carried players are placed by the coach when the carrier falls or no adjacent square is available")
+					.setMessageTrue("Carried players bounce from the carrier's square when the carrier falls or no adjacent square is available");
 			case ALLOW_SPECIAL_ACTIONS_FROM_PRONE:
 				return new GameOptionBoolean(pOptionId).setDefault(false)
 					.setMessageTrue("Special actions can be declared when prone")
@@ -406,10 +420,17 @@ public class GameOptionFactory {
 				return new GameOptionBoolean(pOptionId).setDefault(false)
 					.setMessageTrue("Kick use is decided after the roll")
 					.setMessageFalse("Kick use has to be decided before the roll");
+			case GRAB_CANCELS_SIDESTEP_DURING_BLITZ:
+				return new GameOptionBoolean(pOptionId).setDefault(false)
+					.setMessageTrue("Grab can cancel Sidestep during Blitz actions")
+					.setMessageFalse("Grab cannot be used during Blitz actions");
 			case BOMB_TEAM_MATE_KNOCK_DOWN_CAUSES_TURNOVER:
 				return new GameOptionBoolean(pOptionId).setDefault(true)
 					.setMessageTrue("Bombs knocking down team-mates cause turnovers")
 					.setMessageFalse("Bombs knocking down team-mates do not cause turnovers");
+			case ENABLE_GETTING_EVEN:
+				return new GameOptionBoolean(pOptionId).setDefault(true)
+					.setMessageFalse("Getting Even has been disabled");
 			default:
 				return null;
 		}

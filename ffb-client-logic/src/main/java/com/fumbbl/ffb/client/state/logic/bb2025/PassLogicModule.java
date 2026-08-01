@@ -11,6 +11,7 @@ import com.fumbbl.ffb.client.state.logic.Influences;
 import com.fumbbl.ffb.client.state.logic.MoveLogicModule;
 import com.fumbbl.ffb.client.state.logic.interaction.ActionContext;
 import com.fumbbl.ffb.client.state.logic.interaction.InteractionResult;
+import com.fumbbl.ffb.mechanics.PassRangeService;
 import com.fumbbl.ffb.model.ActingPlayer;
 import com.fumbbl.ffb.model.Game;
 import com.fumbbl.ffb.model.Player;
@@ -25,6 +26,8 @@ import java.util.Set;
  * @author Kalimar
  */
 public class PassLogicModule extends MoveLogicModule {
+
+	private final PassRangeService passRangeService = new PassRangeService();
 
 	public PassLogicModule(FantasyFootballClient pClient) {
 		super(pClient);
@@ -44,7 +47,11 @@ public class PassLogicModule extends MoveLogicModule {
 			if (!actingPlayer.hasPassed() && (PlayerAction.HAIL_MARY_PASS == actingPlayer.getPlayerAction()
 				|| (UtilPlayer.hasBall(game, actingPlayer.getPlayer())
 				&& ((PlayerAction.PASS == actingPlayer.getPlayerAction()) || canPlayerGetPass(player))))) {
-				game.setPassCoordinate(game.getFieldModel().getPlayerCoordinate(player));
+				FieldCoordinate targetCoordinate = game.getFieldModel().getPlayerCoordinate(player);
+				if (!isPassTargetInRange(targetCoordinate)) {
+					return InteractionResult.ignore();
+				}
+				game.setPassCoordinate(targetCoordinate);
 				client.getCommunication().sendPass(actingPlayer.getPlayerId(), game.getPassCoordinate());
 				game.getFieldModel().setRangeRuler(null);
 				return InteractionResult.handled();
@@ -62,6 +69,9 @@ public class PassLogicModule extends MoveLogicModule {
 		} else {
 			if ((PlayerAction.HAIL_MARY_PASS == actingPlayer.getPlayerAction())
 				|| UtilPlayer.hasBall(game, actingPlayer.getPlayer())) {
+				if (!isPassTargetInRange(pCoordinate)) {
+					return InteractionResult.ignore();
+				}
 				game.setPassCoordinate(pCoordinate);
 				client.getCommunication().sendPass(actingPlayer.getPlayerId(), game.getPassCoordinate());
 				game.getFieldModel().setRangeRuler(null);
@@ -108,6 +118,12 @@ public class PassLogicModule extends MoveLogicModule {
 		}
 	}
 
+	protected boolean isPassTargetInRange(FieldCoordinate targetCoordinate) {
+		Game game = client.getGame();
+		ActingPlayer actingPlayer = game.getActingPlayer();
+		return passRangeService.isInRange(game, actingPlayer.getPlayer(), targetCoordinate, actingPlayer.getPlayerAction());
+	}
+
 	public boolean canPlayerGetPass(Player<?> pCatcher) {
 		boolean canGetPass = false;
 		Game game = client.getGame();
@@ -142,6 +158,12 @@ public class PassLogicModule extends MoveLogicModule {
 						communication.sendActingPlayer(player, PlayerAction.HAIL_MARY_PASS, actingPlayer.isJumping());
 						game.getFieldModel().setRangeRuler(null);
 					}
+				}
+				break;
+			case ILL_CARRY_YOU:
+				if (isIllCarryYouAvailable(actingPlayer)) {
+					Skill skill = actingPlayer.getPlayer().getSkillWithProperty(NamedProperties.canCarryPartner);
+					communication.sendUseSkill(skill, true, actingPlayer.getPlayer().getId());
 				}
 				break;
 			default:
@@ -215,11 +237,17 @@ public class PassLogicModule extends MoveLogicModule {
 		if (actingPlayer.hasActed()) {
 			actionContext.add(Influences.HAS_ACTED);
 		}
+		if (mustPlaceCarriedPlayer(actingPlayer)) {
+			actionContext.add(Influences.MUST_PLACE_CARRIED_PLAYER);
+		}
 		if (isIncorporealAvailable(actingPlayer)) {
 			actionContext.add(ClientAction.INCORPOREAL);
 			if (actingPlayer.getPlayer().hasActiveEnhancement(NamedProperties.canAvoidDodging)) {
 				actionContext.add(Influences.INCORPOREAL_ACTIVE);
 			}
+		}
+		if (isIllCarryYouAvailable(actingPlayer)) {
+			actionContext.add(ClientAction.ILL_CARRY_YOU);
 		}
 		return actionContext;
 	}

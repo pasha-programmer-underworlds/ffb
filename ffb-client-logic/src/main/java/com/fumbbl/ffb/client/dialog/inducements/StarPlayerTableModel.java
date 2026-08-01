@@ -4,6 +4,7 @@ import com.fumbbl.ffb.PlayerType;
 import com.fumbbl.ffb.client.DimensionProvider;
 import com.fumbbl.ffb.client.PlayerIconFactory;
 import com.fumbbl.ffb.client.UserInterface;
+import com.fumbbl.ffb.inducement.Usage;
 import com.fumbbl.ffb.model.*;
 import com.fumbbl.ffb.option.GameOptionId;
 import com.fumbbl.ffb.option.GameOptionInt;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class StarPlayerTableModel extends AbstractTableModel {
+public class StarPlayerTableModel extends AbstractTableModel implements InducementTableModel {
 
 	private final String[] fColumnNames;
 	private final Object[][] fRowData;
@@ -64,6 +65,24 @@ public class StarPlayerTableModel extends AbstractTableModel {
 		return noBoughtStarPlayers;
 	}
 
+	public boolean canBuyAnother() {
+		return getCheckedRows() < fMaxNrOfStars;
+	}
+
+	public int cheapestUnselectedCost() {
+		for (int i = 0; i < getRowCount(); i++) {
+			boolean selected = (Boolean) getValueAt(i, 0);
+			if (!selected) {
+				return ((Player<?>) getValueAt(i, 4)).getPosition().getCost();
+			}
+		}
+		return Integer.MAX_VALUE;
+	}
+
+	public boolean requiresFreeRosterSlot() {
+		return true;
+	}
+
 	public void setMaxNrOfStars(int amount) {
 		fMaxNrOfStars = amount;
 	}
@@ -71,6 +90,11 @@ public class StarPlayerTableModel extends AbstractTableModel {
 	public void setValueAt(Object pValue, int pRowIndex, int pColumnIndex) {
 		if (pColumnIndex == 0) {
 			Player<?> player = (Player<?>) fRowData[pRowIndex][4];
+			if ((Boolean) pValue && player.getPosition().getKeywords().contains(Keyword.BUGMAN)
+				&& fDialog.inducementSelected(Usage.BUGMAN)) {
+				return;
+			}
+
 			int cost = player.getPosition().getCost();
 			String teamWithPositionId = player.getPosition().getTeamWithPositionId();
 			if (StringTool.isProvided(teamWithPositionId)) {
@@ -96,7 +120,7 @@ public class StarPlayerTableModel extends AbstractTableModel {
 							fDialog.recalculateGold();
 							fNrOfCheckedRows = getCheckedRows();
 						}
-					} else {
+					} else if ((Boolean) fRowData[pRowIndex][pColumnIndex]) {
 						fRowData[pRowIndex][pColumnIndex] = false;
 						fireTableCellUpdated(pRowIndex, pColumnIndex);
 						fRowData[partnerRowId][pColumnIndex] = false;

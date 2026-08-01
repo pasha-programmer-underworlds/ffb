@@ -128,6 +128,9 @@ public class ModelChangeProcessor {
 			case ACTING_PLAYER_SET_FELL_FROM_RUSH:
 				pGame.getActingPlayer().setFellFromRush((Boolean) pModelChange.getValue());
 				return true;
+			case ACTING_PLAYER_SET_INITIAL_ADJACENT_PARTNER_IDS:
+				pGame.getActingPlayer().setInitialAdjacentPartnerIds((String[]) pModelChange.getValue());
+				return true;
 			case FIELD_MODEL_ADD_BLOOD_SPOT:
 				pGame.getFieldModel().add((BloodSpot) pModelChange.getValue());
 				return true;
@@ -591,6 +594,9 @@ public class ModelChangeProcessor {
 			case TURN_DATA_SET_PLAGUE_DOCTORS:
 				getTurnData(pGame, isHomeData(pModelChange)).setPlagueDoctors((Integer) pModelChange.getValue());
 				return true;
+			case TURN_DATA_SET_CHEERING_FANS_BLOCK_ASSIST:
+				getTurnData(pGame, isHomeData(pModelChange)).setCheeringFansBlockAssist((Integer) pModelChange.getValue());
+				return true;
 		}
 
 		return false;
@@ -724,6 +730,7 @@ public class ModelChangeProcessor {
 			case TURN_DATA_SET_TURN_NR:
 			case TURN_DATA_SET_TURN_STARTED:
 			case TURN_DATA_SET_COACH_BANNED:
+			case TURN_DATA_SET_CHEERING_FANS_BLOCK_ASSIST:
 				return new ModelChange(pModelChange.getChangeId(),
 					isHomeData(pModelChange) ? ModelChange.AWAY : ModelChange.HOME, pModelChange.getValue());
 

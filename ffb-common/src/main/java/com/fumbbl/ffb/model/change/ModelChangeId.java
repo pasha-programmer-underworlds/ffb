@@ -22,6 +22,7 @@ public enum ModelChangeId implements INamedObject {
 	ACTING_PLAYER_SET_HAS_MOVED("actingPlayerSetHasMoved", ModelChangeDataType.BOOLEAN),
 	ACTING_PLAYER_SET_HAS_PASSED("actingPlayerSetHasPassed", ModelChangeDataType.BOOLEAN),
 	ACTING_PLAYER_SET_HAS_TRIGGERED_EFFECT("actingPlayerSetHasTriggeredEffect", ModelChangeDataType.BOOLEAN),
+	ACTING_PLAYER_SET_INITIAL_ADJACENT_PARTNER_IDS("actingPlayerSetInitialAdjacentPartnerIds", ModelChangeDataType.STRING_ARRAY),
 	ACTING_PLAYER_SET_JUMPING("actingPlayerSetLeaping", ModelChangeDataType.BOOLEAN),
 	ACTING_PLAYER_SET_OLD_PLAYER_STATE("actingPlayerSetOldPlayerState", ModelChangeDataType.PLAYER_STATE),
 	ACTING_PLAYER_SET_PLAYER_ACTION("actingPlayerSetPlayerAction", ModelChangeDataType.PLAYER_ACTION),
@@ -194,7 +195,8 @@ public enum ModelChangeId implements INamedObject {
 	TURN_DATA_SET_TURN_NR("turnDataSetTurnNr", ModelChangeDataType.INTEGER),
 	TURN_DATA_SET_TURN_STARTED("turnDataSetTurnStarted", ModelChangeDataType.BOOLEAN),
 	TURN_DATA_SET_WANDERING_APOTHECARIES("turnDataSetWanderingApothecaries", ModelChangeDataType.INTEGER),
-	TURN_DATA_SET_COACH_BANNED("turnDataSetCoachBanned", ModelChangeDataType.BOOLEAN);
+	TURN_DATA_SET_COACH_BANNED("turnDataSetCoachBanned", ModelChangeDataType.BOOLEAN),
+	TURN_DATA_SET_CHEERING_FANS_BLOCK_ASSIST("turnDataSetCheeringFansBlockAssist", ModelChangeDataType.INTEGER);
 
 	private final String fName;
 	private final ModelChangeDataType fDataType;

@@ -21,6 +21,7 @@ import java.util.Map;
 
 import static com.fumbbl.ffb.CommonProperty.*;
 import static com.fumbbl.ffb.IClientPropertyValue.SETTING_HIGHLIGHT_ACTIVE_PLAYER_OFF;
+import static com.fumbbl.ffb.CommonProperty.SETTING_MARK_BLITZING_PLAYER;
 import static com.fumbbl.ffb.IClientPropertyValue.SETTING_HIGHLIGHT_ACTIVE_PLAYER_ON;
 import static java.util.Optional.ofNullable;
 
@@ -48,6 +49,9 @@ public class GamePlayMenu extends FfbMenu {
 
 	private JRadioButtonMenuItem highlightActivePlayerOn;
 	private JRadioButtonMenuItem highlightActivePlayerOff;
+
+	private JRadioButtonMenuItem markBlitzingPlayerOnMenuItem;
+	private JRadioButtonMenuItem markBlitzingPlayerOffMenuItem;
 
 	private JRadioButtonMenuItem reRollBallAndChainNeverMenuItem;
 	private JRadioButtonMenuItem reRollBallAndChainNoOpponentMenuItem;
@@ -103,6 +107,7 @@ public class GamePlayMenu extends FfbMenu {
 		createBallAndChainMenu();
 		createRangegridMenu();
 		createMarkUsedPlayerMenu();
+		createMarkBlitzingPlayerMenu();
 		createTacklezonesMenu();
 		createHighlightActivePlayerMenu();
 	}
@@ -147,6 +152,10 @@ public class GamePlayMenu extends FfbMenu {
 				.orElse(false);
 		highlightActivePlayerOn.setSelected(true);
 		highlightActivePlayerOff.setSelected(!isHighlightActivePlayerOn);
+
+		String markBlitzingPlayerSetting = client.getProperty(CommonProperty.SETTING_MARK_BLITZING_PLAYER);
+		markBlitzingPlayerOffMenuItem.setSelected(true);
+		markBlitzingPlayerOnMenuItem.setSelected(IClientPropertyValue.SETTING_MARK_BLITZING_PLAYER_ON.equals(markBlitzingPlayerSetting));
 
 		boolean askForReRoll = ((GameOptionBoolean) client.getGame().getOptions().getOptionWithDefault(GameOptionId.ALLOW_BALL_AND_CHAIN_RE_ROLL)).isEnabled();
 		reRollBallAndChainPanelMenu.setText(askForReRoll ? "Ask to Re-Roll Ball & Chain Movement" : "Ask for Whirling Dervish");
@@ -264,6 +273,16 @@ public class GamePlayMenu extends FfbMenu {
 			client.saveUserSettings(true);
 		}
 
+		if (source == markBlitzingPlayerOnMenuItem) {
+			client.setProperty(CommonProperty.SETTING_MARK_BLITZING_PLAYER, IClientPropertyValue.SETTING_MARK_BLITZING_PLAYER_ON);
+			client.saveUserSettings(true);
+		}
+
+		if (source == markBlitzingPlayerOffMenuItem) {
+			client.setProperty(CommonProperty.SETTING_MARK_BLITZING_PLAYER, IClientPropertyValue.SETTING_MARK_BLITZING_PLAYER_OFF);
+			client.saveUserSettings(true);
+		}
+
 		// Tacklezones Player Mode Menu Item Handlers
 		if (source == tzPlayerNoneMenuItem) {
 			client.setProperty(CommonProperty.SETTING_TACKLEZONES_PLAYER_MODE, IClientPropertyValue.SETTING_TACKLEZONES_NONE);
@@ -365,6 +384,24 @@ public class GamePlayMenu extends FfbMenu {
 		markUsedPlayersCheckIconGreenMenuItem.addActionListener(this);
 		markUsedPlayersGroup.add(markUsedPlayersCheckIconGreenMenuItem);
 		markUsedPlayersMenu.add(markUsedPlayersCheckIconGreenMenuItem);
+	}
+
+	private void createMarkBlitzingPlayerMenu() {
+		JMenu markBlitzingPlayerMenu = new JMenu(dimensionProvider, SETTING_MARK_BLITZING_PLAYER);
+		markBlitzingPlayerMenu.setMnemonic(KeyEvent.VK_B);
+		add(markBlitzingPlayerMenu);
+
+		ButtonGroup markBlitzingPlayerGroup = new ButtonGroup();
+
+		markBlitzingPlayerOnMenuItem = new JRadioButtonMenuItem(dimensionProvider, "Enable");
+		markBlitzingPlayerOnMenuItem.addActionListener(this);
+		markBlitzingPlayerGroup.add(markBlitzingPlayerOnMenuItem);
+		markBlitzingPlayerMenu.add(markBlitzingPlayerOnMenuItem);
+
+		markBlitzingPlayerOffMenuItem = new JRadioButtonMenuItem(dimensionProvider, "Disable");
+		markBlitzingPlayerOffMenuItem.addActionListener(this);
+		markBlitzingPlayerGroup.add(markBlitzingPlayerOffMenuItem);
+		markBlitzingPlayerMenu.add(markBlitzingPlayerOffMenuItem);
 	}
 
 	private void createRangegridMenu() {

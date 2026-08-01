@@ -176,7 +176,7 @@ public class StepBlockChainsaw extends AbstractStepWithReRoll {
 			}
 			if (dropChainsawPlayer) {
 				FieldCoordinate attackerCoordinate = game.getFieldModel().getPlayerCoordinate(actingPlayer.getPlayer());
-				InjuryResult injuryResultAttacker = UtilServerInjury.handleInjury(this, new InjuryTypeChainsaw(), null,
+				InjuryResult injuryResultAttacker = UtilServerInjury.handleInjury(this, new InjuryTypeChainsaw(), actingPlayer.getPlayer(),
 					actingPlayer.getPlayer(), attackerCoordinate, null, null, ApothecaryMode.ATTACKER);
 
 				boolean causesTurnOver = causesTurnOver(UtilPlayer.hasBall(game, actingPlayer.getPlayer()), chainsawOption, injuryResultAttacker.injuryContext());
@@ -187,7 +187,7 @@ public class StepBlockChainsaw extends AbstractStepWithReRoll {
 
 				DropPlayerContext dropPlayerContext =
 					new DropPlayerContext(injuryResultAttacker, causesTurnOver, true, fGotoLabelOnFailure,
-						actingPlayer.getPlayer().getId(), ApothecaryMode.ATTACKER, true, false, null, modifiedInjuryCausesTurnover,
+						actingPlayer.getPlayer().getId(), ApothecaryMode.ATTACKER, false, false, null, modifiedInjuryCausesTurnover,
 						GameOptionString.CHAINSAW_TURNOVER_KICKBACK.equals(chainsawOption), null);
 				publishParameter(new StepParameter(StepParameterKey.STEADY_FOOTING_CONTEXT, new SteadyFootingContext(dropPlayerContext)));
 				getResult().setNextAction(StepAction.NEXT_STEP);
