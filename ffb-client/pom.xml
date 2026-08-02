@@ -124,7 +124,7 @@
                                         <argument>-build</argument>
                                         <argument>programmer-underworlds.dev</argument>
                                     </arguments>
-                                    <winConsole>false</winConsole>
+                                    <winConsole>true</winConsole>
 
                                     <addModules>
                                         <module>java.desktop</module>
