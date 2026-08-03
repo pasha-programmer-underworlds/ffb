@@ -157,15 +157,8 @@ public class GamePlayMenu extends FfbMenu {
 		markBlitzingPlayerOffMenuItem.setSelected(true);
 		markBlitzingPlayerOnMenuItem.setSelected(IClientPropertyValue.SETTING_MARK_BLITZING_PLAYER_ON.equals(markBlitzingPlayerSetting));
 
-		boolean isHighlightActivePlayerOn = ofNullable(client.getProperty(SETTING_HIGHLIGHT_ACTIVE_PLAYER))
-				.map(SETTING_HIGHLIGHT_ACTIVE_PLAYER_ON::equals)
-				.orElse(false);
-		highlightActivePlayerOn.setSelected(true);
-		highlightActivePlayerOff.setSelected(!isHighlightActivePlayerOn);
-
 		boolean askForReRoll = ((GameOptionBoolean) client.getGame().getOptions().getOptionWithDefault(GameOptionId.ALLOW_BALL_AND_CHAIN_RE_ROLL)).isEnabled();
 		reRollBallAndChainPanelMenu.setText(askForReRoll ? "Ask to Re-Roll Ball & Chain Movement" : "Ask for Whirling Dervish");
-
 
 		// Tacklezone player mode
 		String tzPlayerSetting = client.getProperty(CommonProperty.SETTING_TACKLEZONES_PLAYER_MODE);
