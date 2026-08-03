@@ -147,6 +147,12 @@ public class GamePlayMenu extends FfbMenu {
 		markUsedPlayersDefaultMenuItem.setSelected(true);
 		markUsedPlayersCheckIconGreenMenuItem.setSelected(IClientPropertyValue.SETTING_MARK_USED_PLAYERS_CHECK_ICON_GREEN.equals(markUsedPlayersSetting));
 
+		boolean isHighlightActivePlayerOn = ofNullable(client.getProperty(SETTING_HIGHLIGHT_ACTIVE_PLAYER))
+				.map(SETTING_HIGHLIGHT_ACTIVE_PLAYER_ON::equals)
+				.orElse(false);
+		highlightActivePlayerOn.setSelected(true);
+		highlightActivePlayerOff.setSelected(!isHighlightActivePlayerOn);
+
 		String markBlitzingPlayerSetting = client.getProperty(CommonProperty.SETTING_MARK_BLITZING_PLAYER);
 		markBlitzingPlayerOffMenuItem.setSelected(true);
 		markBlitzingPlayerOnMenuItem.setSelected(IClientPropertyValue.SETTING_MARK_BLITZING_PLAYER_ON.equals(markBlitzingPlayerSetting));
@@ -388,6 +394,7 @@ public class GamePlayMenu extends FfbMenu {
 
 	private void createMarkBlitzingPlayerMenu() {
 		JMenu markBlitzingPlayerMenu = new JMenu(dimensionProvider, SETTING_MARK_BLITZING_PLAYER);
+        markBlitzingPlayerMenu.setFont(getDefaultFont());
 		markBlitzingPlayerMenu.setMnemonic(KeyEvent.VK_B);
 		add(markBlitzingPlayerMenu);
 

@@ -294,14 +294,15 @@ public class ScoreBarComponent extends JPanel implements MouseMotionListener, Re
 			cheeringFansHome = dimensionProvider.scale(new Rectangle(88, 64, 32, 32));
 			cheeringFansAway = dimensionProvider.scale(new Rectangle(unscaledWidth - 130, 64, 32, 32));
 			weatherLocation = dimensionProvider.scale(new Rectangle(unscaledWidth - 100, 64, 100, 32));
-        } else if (Arrays.asList(WIDE, WIDE_FL_1920x1080).contains(layoutSettings.getLayout())) {
-			cheeringFansHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 395), 0, 32, 32));
-			coachBannedHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 315), 0, 32, 32));
-			coachBannedAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 247), 0, 32, 32));
-			cheeringFansAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 327), 0, 32, 32));
-			spectatorLocation = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 407), 0, 66, 32));
-			weatherLocation = dimensionProvider.scale(new Rectangle(unscaledWidth - 101, 0, 100, 32));
-		} else {
+        }
+        else if (Arrays.asList(WIDE, WIDE_FL_1920x1080).contains(layoutSettings.getLayout())) {
+            cheeringFansHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 395), 0, 32, 32));
+            coachBannedHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 315), 0, 32, 32));
+            coachBannedAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 247), 0, 32, 32));
+            cheeringFansAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 327), 0, 32, 32));
+            spectatorLocation = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 407), 0, 66, 32));
+            weatherLocation = dimensionProvider.scale(new Rectangle(unscaledWidth - 101, 0, 100, 32));
+        } else {
 			cheeringFansHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 208), 0, 32, 32));
 			coachBannedHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 166), 0, 32, 32));
 			coachBannedAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 130), 0, 32, 32));
