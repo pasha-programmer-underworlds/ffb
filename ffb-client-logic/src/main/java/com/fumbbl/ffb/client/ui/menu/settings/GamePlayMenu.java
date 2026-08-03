@@ -388,6 +388,7 @@ public class GamePlayMenu extends FfbMenu {
 
 	private void createMarkBlitzingPlayerMenu() {
 		JMenu markBlitzingPlayerMenu = new JMenu(dimensionProvider, SETTING_MARK_BLITZING_PLAYER);
+        markBlitzingPlayerMenu.setFont(getDefaultFont());
 		markBlitzingPlayerMenu.setMnemonic(KeyEvent.VK_B);
 		add(markBlitzingPlayerMenu);
 

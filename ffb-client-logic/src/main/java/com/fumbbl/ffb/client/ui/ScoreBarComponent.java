@@ -302,8 +302,7 @@ public class ScoreBarComponent extends JPanel implements MouseMotionListener, Re
             cheeringFansAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 327), 0, 32, 32));
             spectatorLocation = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 407), 0, 66, 32));
             weatherLocation = dimensionProvider.scale(new Rectangle(unscaledWidth - 101, 0, 100, 32));
-        }
-		 else {
+        } else {
 			cheeringFansHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 208), 0, 32, 32));
 			coachBannedHome = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 - 166), 0, 32, 32));
 			coachBannedAway = dimensionProvider.scale(new Rectangle((unscaledWidth / 2 + 130), 0, 32, 32));
