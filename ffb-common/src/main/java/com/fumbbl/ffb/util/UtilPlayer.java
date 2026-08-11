@@ -446,6 +446,9 @@ public class UtilPlayer {
 	}
 
 	public static boolean canGaze(Game pGame, Player<?> pPlayer, ISkillProperty property) {
+        if (pPlayer == null)
+            return false;
+
 		FieldCoordinate playerCoordinate = pGame.getFieldModel().getPlayerCoordinate(pPlayer);
 		Team otherTeam = UtilPlayer.findOtherTeam(pGame, pPlayer);
 		PlayerState playerState = pGame.getFieldModel().getPlayerState(pPlayer);
