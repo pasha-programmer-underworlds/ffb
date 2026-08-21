@@ -32,6 +32,7 @@ public enum CommonProperty {
 	SETTING_TEAM_LOGOS("setting.pitch.teamLogos", "Team Logo", "Graphics"),
 	SETTING_PITCH_WEATHER("setting.pitch.weather", "Pitch Weather", "Graphics"),
 	SETTING_RANGEGRID("setting.rangegrid", "Range Grid", "Gameplay"),
+	SETTING_MARK_ACTING_PLAYER_ACTION("setting.mark.acting.player.action", "Mark acting player action", "Gameplay"),
 	SETTING_MARK_USED_PLAYERS("setting.mark.used.players", "Mark used players", "Gameplay"),
 	SETTING_HIGHLIGHT_ACTIVE_PLAYER("setting.highlight.active.player", "Highlight active player", "Gameplay"),
 	SETTING_MARK_BLITZING_PLAYER("setting.mark.blitzing.player", "Mark blitzing player", "Gameplay"),

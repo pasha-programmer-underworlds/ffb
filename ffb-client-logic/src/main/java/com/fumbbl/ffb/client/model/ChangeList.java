@@ -9,6 +9,23 @@ public class ChangeList {
 	private final List<VersionChangeList> versions = new ArrayList<>();
 
 	public ChangeList() {
+		versions.add(new VersionChangeList("3.4.0")
+			.addBugfix("B&C: If stunned by a pitch invasion no injury was applied")
+			.addBugfix("Wizard: Fireball did not affect prone or stunned players, and Fireball/Zap could not target own-team players in the 2025 ruleset")
+			.addBugfix(
+				"Bombardier: A team-mate avoiding the knock down with Steady Footing could cancel the turnover caused by other team-mates hit by the same bomb")
+			.addBugfix("Joining a running game could leave a second ball icon on the pitch")
+			.addImprovement("Player choice dialogs now grow with the number of listed players (up to 90% of the client height) instead of always showing at most 5 rows")
+			.addBugfix("Tentacles: Being held did not end the player action, allowing the held player to still pass, hand off, foul or block")
+			.addImprovement("Active players can now show which action is being performed")
+			.addBugfix("Krump and Smash: Was offered when Varag was blocked and the opposing player knocked themselves down")
+		);
+
+		versions.add(new VersionChangeList("3.3.2")
+			.addBugfix("Taunt: Was not available after POW results")
+			.addBugfix("Bombardier: The bomber could be activated again when the bomb was caught or intercepted and thrown by another player")
+		);
+
 		versions.add(new VersionChangeList("3.3.1")
 			.addBugfix("Hatred: Game hung on hovers on players with gained hatred only")
 		);
