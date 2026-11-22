@@ -189,7 +189,7 @@ public class PlayerDetailComponent extends JPanel implements RefreshableUi {
             String keywords = getPlayer().getPosition().getKeywords().isEmpty() ?
                     "()" :
                     "(" + getPlayer().getPosition().getKeywords().stream()
-				.map(Keyword::getName).sorted().collect(Collectors.joining(", ")) + ")";
+				.sorted().map(Keyword::getDisplayName).collect(Collectors.joining(", ")) + ")";
 			g2d.setFont(positionFont);
 			GraphicsEnhancer.applyAAHints(g2d);
 			FontMetrics metrics = g2d.getFontMetrics();

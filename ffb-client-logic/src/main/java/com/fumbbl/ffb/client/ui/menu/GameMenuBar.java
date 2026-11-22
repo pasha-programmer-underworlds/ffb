@@ -189,6 +189,10 @@ public class GameMenuBar extends JMenuBar implements ActionListener, IDialogClos
             initBuildLogo();
 
         refreshUi();
+
+		// menus were replaced, so areas of the old menus not covered by the new ones have to be repainted
+		revalidate();
+		repaint();
 	}
 
     private void initBuildLogo() {
@@ -308,6 +312,10 @@ public class GameMenuBar extends JMenuBar implements ActionListener, IDialogClos
 
 	public Map<String, String> menuEntries(CommonProperty menuProperty) {
 		return userSettingsMenu.menuEntries(menuProperty);
+	}
+
+	public void showSkillSettingsDialog(boolean required) {
+		userSettingsMenu.showSkillSettingsDialog(required);
 	}
 
 	public void actionPerformed(ActionEvent e) {

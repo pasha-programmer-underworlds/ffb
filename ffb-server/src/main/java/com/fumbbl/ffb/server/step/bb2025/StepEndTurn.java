@@ -259,7 +259,7 @@ public class StepEndTurn extends AbstractStep {
 		if (!fWithinSecretWeaponHandling) {
 
 			if ((game.getTurnMode() == TurnMode.BLITZ) || (game.getTurnMode() == TurnMode.KICKOFF_RETURN)
-				|| (game.getTurnMode() == TurnMode.PASS_BLOCK) || (game.getTurnMode() == TurnMode.ILLEGAL_SUBSTITUTION)
+				|| game.getTurnMode().isPassBlock() || (game.getTurnMode() == TurnMode.ILLEGAL_SUBSTITUTION)
 				|| game.getTurnMode() == TurnMode.SWARMING) {
 				publishParameter(new StepParameter(StepParameterKey.END_TURN, true));
 				getResult().setNextAction(StepAction.NEXT_STEP);
@@ -804,7 +804,7 @@ public class StepEndTurn extends AbstractStep {
 					modifiedRoll += biasedRefBonus;
 
 					boolean successful = DiceInterpreter.getInstance().isArgueTheCallSuccessful(modifiedRoll);
-					boolean coachBanned = DiceInterpreter.getInstance().isCoachBanned(modifiedRoll);
+					boolean coachBanned = DiceInterpreter.getInstance().isCoachBanned(roll);
 					getResult().addReport(
 						new ReportArgueTheCallRoll(player.getId(), successful, coachBanned, roll, false, friendsWithTheRef,
 							biasedRefBonus));

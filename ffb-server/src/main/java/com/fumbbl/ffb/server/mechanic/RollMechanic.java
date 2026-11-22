@@ -1,6 +1,5 @@
 package com.fumbbl.ffb.server.mechanic;
 
-import com.fumbbl.ffb.CommonProperty;
 import com.fumbbl.ffb.FactoryType;
 import com.fumbbl.ffb.PlayerState;
 import com.fumbbl.ffb.ReRollProperty;
@@ -14,16 +13,16 @@ import com.fumbbl.ffb.mechanics.SkillMechanic;
 import com.fumbbl.ffb.model.Game;
 import com.fumbbl.ffb.model.Player;
 import com.fumbbl.ffb.model.Team;
-import com.fumbbl.ffb.model.TurnData;
 import com.fumbbl.ffb.model.property.NamedProperties;
 import com.fumbbl.ffb.model.skill.Skill;
 import com.fumbbl.ffb.server.DiceRoller;
 import com.fumbbl.ffb.server.GameState;
 import com.fumbbl.ffb.server.step.IStep;
 import com.fumbbl.ffb.server.step.mixed.pass.state.PassState;
+import com.fumbbl.ffb.server.util.ReRollRequest;
+import com.fumbbl.ffb.server.util.ReRollService;
 
 import java.util.List;
-import java.util.Optional;
 
 public abstract class RollMechanic implements Mechanic {
 	@Override
@@ -52,20 +51,33 @@ public abstract class RollMechanic implements Mechanic {
 
 	public abstract int minimumProRoll();
 
-	public abstract boolean askForReRollIfAvailable(GameState gameState, Player<?> player,
-		ReRolledAction reRolledAction,
-		int minimumRoll, boolean fumble, Skill modificationSkill,
-		Skill reRollSkill,
-		CommonProperty menuProperty, String defaultValueKey,
-		List<String> messages);
+	/**
+	 * Shows the re-roll dialog described by the request, if the coach has anything to decide.
+	 *
+	 * @param request a request with player and re-roll skill resolved by the {@link ReRollService}
+	 * @return whether a dialog was shown
+	 */
+	public abstract boolean askForReRollIfAvailable(ReRollRequest request);
 
 	public abstract boolean useReRoll(IStep pStep, ReRollSource pReRollSource, Player<?> pPlayer);
 
 	public abstract boolean allowsTeamReRoll(TurnMode turnMode);
 
-	public abstract Optional<ReRollProperty> findAdditionalReRollProperty(TurnData turnData);
-
 	public abstract boolean isMascotAvailable(GameState pGameState, Player<?> pPlayer);
+
+	/**
+	 * @return the properties describing which team re-rolls (including mascot) can be used for the player
+	 */
+	public abstract List<ReRollProperty> findTeamReRollProperties(GameState gameState, Player<?> player);
+
+	/**
+	 * Tells if a re-roll source sent by a client fits the dialog the game is currently waiting for.
+	 *
+	 * @param targetId the player the re-roll is used for if the dialog offers re-rolls per target, null otherwise
+	 * @return whether the dialog offers the source for the action, no source (no re-roll) only has to fit the action
+	 */
+	public abstract boolean isReRollSourceOffered(Game game, ReRolledAction reRolledAction, ReRollSource reRollSource,
+		String targetId);
 
 	public boolean isProReRollAvailable(Player<?> player, Game game, PassState passState) {
 		String originalBomberId = null;

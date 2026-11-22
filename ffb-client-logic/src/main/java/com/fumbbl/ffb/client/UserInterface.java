@@ -2,7 +2,6 @@ package com.fumbbl.ffb.client;
 
 import com.fumbbl.ffb.ClientMode;
 import com.fumbbl.ffb.CommonProperty;
-import com.fumbbl.ffb.FantasyFootballException;
 import com.fumbbl.ffb.client.animation.ActivePlayerHighlighter;
 import com.fumbbl.ffb.client.dialog.*;
 import com.fumbbl.ffb.client.overlay.sketch.ClientSketchManager;
@@ -13,6 +12,7 @@ import com.fumbbl.ffb.client.ui.*;
 import com.fumbbl.ffb.client.ui.menu.GameMenuBar;
 import com.fumbbl.ffb.client.ui.strategies.click.ClickStrategyRegistry;
 import com.fumbbl.ffb.client.util.MarkerService;
+import com.fumbbl.ffb.client.util.UiDispatcher;
 import com.fumbbl.ffb.client.util.rng.MouseEntropySource;
 import com.fumbbl.ffb.dialog.DialogId;
 import com.fumbbl.ffb.model.Game;
@@ -24,7 +24,6 @@ import com.fumbbl.ffb.util.StringTool;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.lang.reflect.InvocationTargetException;
 
 import static com.fumbbl.ffb.CommonProperty.SETTING_UI_FULLSCREEN;
 import static com.fumbbl.ffb.IClientPropertyValue.SETTING_UI_FULLSCREEN_OFF;
@@ -40,6 +39,8 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 
 	private final FantasyFootballClient fClient;
 	private IDialog currentDialog;
+	private IDialogCloseListener currentDialogCloseListener;
+	private int backgroundInteractionBlockCount;
 	private final FieldComponent fFieldComponent;
 	private final StatusReport fStatusReport;
 	private final SideBarComponent fSideBarHome;
@@ -69,8 +70,14 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 	private final MarkerService markerService;
 	private final ActivePlayerHighlighter activePlayerHighlighter;
 	private final PitchViewPort pitchViewPort;
+	private final UiDispatcher uiDispatcher = new UiDispatcher();
 
-	public UserInterface(FantasyFootballClient pClient) {
+
+	/**
+	 * @param iconCache   an already initialized icon cache
+	 * @param soundEngine an already initialized sound engine
+	 */
+	public UserInterface(FantasyFootballClient pClient, IconCache iconCache, SoundEngine soundEngine) {
 
 		markerService = new MarkerService();
 
@@ -93,13 +100,12 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		coordinateConverter = new CoordinateConverter(uiDimensionProvider, pitchDimensionProvider, pitchViewPort);
 		sketchManager = new ClientSketchManager(pClient.getParameters().getCoach(), pitchDimensionProvider);
 		dugoutDimensionProvider = new DugoutDimensionProvider(layoutSettings);
-		fIconCache = new IconCache(getClient());
-		fIconCache.init();
+		fIconCache = iconCache;
         fontConfigRegistry = new FontConfigRegistry();
         fontCache = new FontCache(fontConfigRegistry);
-		fSoundEngine = new SoundEngine(getClient());
+		fSoundEngine = soundEngine;
 		UIManager.put("ToolTip.font", fontCache.font(Font.PLAIN, 14, uiDimensionProvider));
-		fSoundEngine.init();
+
         fDialogManager = new DialogManager(getClient(), fontConfigRegistry);
 		styleProvider = new StyleProvider();
 		clickStrategyRegistry = new ClickStrategyRegistry();
@@ -149,6 +155,8 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
     }
 
 	public void initComponents(boolean callInit) {
+		IDialog dialogToRedisplay = currentDialog;
+		IDialogCloseListener closeListener = currentDialogCloseListener;
 		if (fDesktop != null) {
 			getContentPane().remove(fDesktop);
 		}
@@ -198,6 +206,9 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		}
 		fDialogManager.setShownDialogParameter(null);
 		fDialogManager.updateDialog();
+		if (dialogToRedisplay != null && currentDialog == dialogToRedisplay) {
+			showDialog(dialogToRedisplay, closeListener);
+		}
 	}
 
 	private JPanel landscapeContent() {
@@ -326,6 +337,20 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		return fDialogManager;
 	}
 
+	public synchronized void beginBackgroundInteractionBlock() {
+		backgroundInteractionBlockCount++;
+	}
+
+	public synchronized void endBackgroundInteractionBlock() {
+		if (backgroundInteractionBlockCount > 0) {
+			backgroundInteractionBlockCount--;
+		}
+	}
+
+	public synchronized boolean isBackgroundInteractionBlocked() {
+		return backgroundInteractionBlockCount > 0;
+	}
+
 	public MarkerService getMarkerService() {
 		return markerService;
 	}
@@ -363,7 +388,11 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		getGameMenuBar().refreshUi();
 	}
 
-	public synchronized void init(GameOptions gameOptions) {
+	public void init(GameOptions gameOptions) {
+		uiDispatcher.runOnUiThreadAndWait(() -> initOnUiThread(gameOptions));
+	}
+
+	private void initOnUiThread(GameOptions gameOptions) {
 
 		if (gameOptions != null && ArrayTool.isProvided(gameOptions.getOptions())) {
 			getStatusReport().init(gameOptions);
@@ -413,20 +442,18 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		return fStatusReport;
 	}
 
+	/**
+	 * @see UiDispatcher#runOnUiThreadAndWait(Runnable)
+	 */
 	public void invokeAndWait(Runnable pRunnable) {
-		try {
-			if (SwingUtilities.isEventDispatchThread()) {
-				pRunnable.run();
-			} else {
-				SwingUtilities.invokeAndWait(pRunnable);
-			}
-		} catch (InterruptedException | InvocationTargetException e) {
-			throw new FantasyFootballException(e);
-		}
+		uiDispatcher.runOnUiThreadAndWait(pRunnable);
 	}
 
+	/**
+	 * @see UiDispatcher#runOnUiThreadWithoutWaiting(Runnable)
+	 */
 	public void invokeLater(Runnable pRunnable) {
-		SwingUtilities.invokeLater(pRunnable);
+		uiDispatcher.runOnUiThreadWithoutWaiting(pRunnable);
 	}
 
 	public MouseEntropySource getMouseEntropySource() {
@@ -468,12 +495,14 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 			currentDialog.hideDialog();
 		}
 		currentDialog = dialog;
+		currentDialogCloseListener = listener;
 		currentDialog.showDialog(listener);
 	}
 
 	public void dialogClosed(IDialog pDialog) {
 		pDialog.hideDialog();
 		currentDialog = null;
+		currentDialogCloseListener = null;
 		if (DialogId.LEAVE_GAME == pDialog.getId()) {
 			if (((DialogLeaveGame) pDialog).isChoiceYes()) {
 				System.exit(0);

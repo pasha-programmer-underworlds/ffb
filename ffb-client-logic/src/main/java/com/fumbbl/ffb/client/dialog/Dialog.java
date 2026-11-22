@@ -1,6 +1,7 @@
 package com.fumbbl.ffb.client.dialog;
 
 import com.fumbbl.ffb.CommonProperty;
+import com.fumbbl.ffb.IClientPropertyValue;
 import com.fumbbl.ffb.client.Component;
 import com.fumbbl.ffb.client.FantasyFootballClient;
 import com.fumbbl.ffb.client.FontCache;
@@ -9,6 +10,7 @@ import com.fumbbl.ffb.client.UserInterface;
 import com.fumbbl.ffb.client.ui.menu.GameMenuBar;
 import com.fumbbl.ffb.client.ui.swing.JComboBox;
 import com.fumbbl.ffb.client.ui.swing.JLabel;
+import com.fumbbl.ffb.client.util.UiDispatcher;
 import com.fumbbl.ffb.util.StringTool;
 
 import javax.swing.*;
@@ -16,10 +18,10 @@ import javax.swing.event.InternalFrameEvent;
 import javax.swing.event.InternalFrameListener;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
@@ -30,8 +32,13 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
 	private IDialogCloseListener fCloseListener;
 	private final FantasyFootballClient fClient;
 	private boolean fChatInputFocus;
+	private DialogKeyGuard keyGuard;
+	private boolean blockBackgroundInteraction;
+	private boolean backgroundInteractionBlockRegistered;
+	private final Map<java.awt.Component, Boolean> backgroundEnabledStates = new IdentityHashMap<>();
 
 	private final JPanel contentPanel;
+	private final UiDispatcher uiDispatcher = new UiDispatcher();
 
 	public Dialog(FantasyFootballClient pClient, String pTitle, boolean pCloseable) {
 		super(pTitle, false, pCloseable);
@@ -56,13 +63,13 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
 
 	public void showDialog(IDialogCloseListener pCloseListener) {
 		fCloseListener = pCloseListener;
-		UserInterface userInterface = getClient().getUserInterface();
-		fChatInputFocus = userInterface.getChat().hasChatInputFocus();
-		userInterface.getDesktop().add(Dialog.this);
+		UserInterface userInterfaceOuter = getClient().getUserInterface();
+		fChatInputFocus = userInterfaceOuter.getChat().hasChatInputFocus();
+		userInterfaceOuter.getDesktop().add(Dialog.this);
 		setVisible(true);
 		moveToFront();
 		if (fChatInputFocus) {
-			userInterface.getChat().requestChatInputFocus();
+			userInterfaceOuter.getChat().requestChatInputFocus();
 		}
 
         //Increasing speed of scrolling.
@@ -71,6 +78,25 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
                 speedUpScrollingForAllJScrollPanes(c);
             }
         });
+		uiDispatcher.runOnUiThreadAndWait(() -> {
+            UserInterface userInterface = getClient().getUserInterface();
+			fChatInputFocus = userInterface.getChat().hasChatInputFocus();
+			userInterface.getDesktop().add(Dialog.this);
+			if (blockBackgroundInteraction) {
+				if (!backgroundInteractionBlockRegistered) {
+					userInterface.beginBackgroundInteractionBlock();
+					backgroundInteractionBlockRegistered = true;
+				}
+				restoreBackgroundInteraction();
+				disableBackgroundInteraction(userInterface.getRootPane(), Dialog.this);
+			}
+			installKeyGuard();
+			setVisible(true);
+			moveToFront();
+			if (fChatInputFocus) {
+				userInterface.getChat().requestChatInputFocus();
+			}
+		});
 	}
 
     private void speedUpScrollingForAllJScrollPanes(java.awt.Component comp) {
@@ -91,13 +117,72 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
 
 
 	public void hideDialog() {
-		if (isVisible()) {
-			setVisible(false);
-			UserInterface userInterface = getClient().getUserInterface();
-			userInterface.getDesktop().remove(this);
-			if (fChatInputFocus) {
-				userInterface.getChat().requestChatInputFocus();
+		uiDispatcher.runOnUiThreadAndWait(() -> {
+			removeKeyGuard();
+			if (isVisible()) {
+				setVisible(false);
+				UserInterface userInterface = getClient().getUserInterface();
+				userInterface.getDesktop().remove(this);
+				if (fChatInputFocus) {
+					userInterface.getChat().requestChatInputFocus();
+				}
 			}
+			restoreBackgroundInteraction();
+			if (backgroundInteractionBlockRegistered) {
+				getClient().getUserInterface().endBackgroundInteractionBlock();
+				backgroundInteractionBlockRegistered = false;
+			}
+		});
+	}
+
+	protected void setBlockBackgroundInteraction(boolean blockBackgroundInteraction) {
+		this.blockBackgroundInteraction = blockBackgroundInteraction;
+	}
+
+	private void disableBackgroundInteraction(Container parent, java.awt.Component dialog) {
+		for (java.awt.Component child : parent.getComponents()) {
+			if (child == dialog) {
+				continue;
+			}
+			if (child instanceof Container && ((Container) child).isAncestorOf(dialog)) {
+				disableBackgroundInteraction((Container) child, dialog);
+				continue;
+			}
+			backgroundEnabledStates.put(child, child.isEnabled());
+			child.setEnabled(false);
+			if (child instanceof Container) {
+				disableBackgroundInteraction((Container) child, dialog);
+			}
+		}
+	}
+
+	private void restoreBackgroundInteraction() {
+		backgroundEnabledStates.forEach(java.awt.Component::setEnabled);
+		backgroundEnabledStates.clear();
+	}
+
+	private void installKeyGuard() {
+		removeKeyGuard();
+		keyGuard = new DialogKeyGuard(this, System.currentTimeMillis(), keyDelayInMillis());
+		KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(keyGuard);
+	}
+
+	private void removeKeyGuard() {
+		if (keyGuard != null) {
+			KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(keyGuard);
+			keyGuard = null;
+		}
+	}
+
+	private long keyDelayInMillis() {
+		String delayProperty = getClient().getProperty(CommonProperty.SETTING_DIALOG_KEY_DELAY);
+		if (!StringTool.isProvided(delayProperty)) {
+			delayProperty = IClientPropertyValue.SETTING_DIALOG_KEY_DELAY_DEFAULT;
+		}
+		try {
+			return Math.max(0, Long.parseLong(delayProperty.trim()));
+		} catch (NumberFormatException e) {
+			return Long.parseLong(IClientPropertyValue.SETTING_DIALOG_KEY_DELAY_DEFAULT);
 		}
 	}
 
@@ -108,7 +193,8 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
 	protected void setLocationToCenter() {
 		Dimension dialogSize = getSize();
 		Dimension frameSize = getClient().getUserInterface().getSize();
-		setLocation((frameSize.width - dialogSize.width) / 2, (fClient.getUserInterface().getUiDimensionProvider().dimension(Component.FIELD).height - dialogSize.height) / 2);
+		int y = (fClient.getUserInterface().getUiDimensionProvider().dimension(Component.FIELD).height - dialogSize.height) / 2;
+		setLocation((frameSize.width - dialogSize.width) / 2, Math.max(0, y));
 	}
 
 	public void mouseEntered(MouseEvent pMouseEvent) {

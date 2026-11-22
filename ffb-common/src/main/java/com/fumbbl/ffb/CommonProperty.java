@@ -16,6 +16,7 @@ public enum CommonProperty {
 	HTTPCLIENT_TIMEOUT_SOCKET("httpclient.timeout.socket"),
 
 	SETTING_RE_ROLL_BALL_AND_CHAIN("setting.reRollBallAndChain", "Ask for Whirling Dervish", "Gameplay"),
+	SETTING_DODGE_BLOCK("setting.dodgeBlock", "Ask for Dodge on Stumble", "Gameplay", "Ask for Dodge on Stumble", true),
 	SETTING_PLAYER_MARKING_TYPE("setting.playerMarkingType", "Player Marking", "Configuration"),
 
 	SETTING_SOUND_MODE("setting.sound.mode", "Sound", "Configuration", "Sound On/Mute Specs/Off"),
@@ -32,6 +33,7 @@ public enum CommonProperty {
 	SETTING_TEAM_LOGOS("setting.pitch.teamLogos", "Team Logo", "Graphics"),
 	SETTING_PITCH_WEATHER("setting.pitch.weather", "Pitch Weather", "Graphics"),
 	SETTING_RANGEGRID("setting.rangegrid", "Range Grid", "Gameplay"),
+	SETTING_MARK_ACTING_PLAYER_ACTION("setting.mark.acting.player.action", "Mark acting player action", "Gameplay"),
 	SETTING_MARK_USED_PLAYERS("setting.mark.used.players", "Mark used players", "Gameplay"),
 	SETTING_HIGHLIGHT_ACTIVE_PLAYER("setting.highlight.active.player", "Highlight active player", "Gameplay"),
 	SETTING_MARK_BLITZING_PLAYER("setting.mark.blitzing.player", "Mark blitzing player", "Gameplay"),
@@ -89,6 +91,8 @@ public enum CommonProperty {
 
 	SETTING_AUTOCOMPLETE("setting.autocomplete", "Autocomplete", "Configuration"),
 	LAST_LOADED_JNLP_FILE_FOLDER("last.loaded.jnlp.file.folder"),
+
+	SETTING_DIALOG_KEY_DELAY("setting.dialog.keyDelay", "Dialog Key Delay", "Configuration"),
 	;
 
 	public static final CommonProperty[] _SAVED_USER_SETTINGS = {SETTING_SOUND_MODE, SETTING_UI_LAYOUT,
@@ -98,7 +102,8 @@ public enum CommonProperty {
 		SETTING_RANGEGRID, SETTING_LAST_CHANGE_LOG_FINGERPRINT, SETTING_RE_ROLL_BALL_AND_CHAIN, SETTING_MARK_USED_PLAYERS,
 		SETTING_HIGHLIGHT_ACTIVE_PLAYER,
 		SETTING_PLAYER_MARKING_TYPE, SETTING_SHOW_AUTO_MARKING_DIALOG, SETTING_SWAP_TEAM_COLORS,
-		SETTING_MARK_BLITZING_PLAYER, SETTING_PLAYER_MARKING_TYPE, SETTING_SHOW_AUTO_MARKING_DIALOG, SETTING_SWAP_TEAM_COLORS,
+		SETTING_MARK_BLITZING_PLAYER, SETTING_MARK_ACTING_PLAYER_ACTION, SETTING_PLAYER_MARKING_TYPE,
+		SETTING_SHOW_AUTO_MARKING_DIALOG, SETTING_SWAP_TEAM_COLORS,
 		SETTING_BACKGROUND_CHAT, SETTING_BACKGROUND_LOG, SETTING_BACKGROUND_FRAME,
 		SETTING_BACKGROUND_FRAME_COLOR, SETTING_FONT_COLOR_TEXT, SETTING_FONT_COLOR_AWAY,
 		SETTING_FONT_COLOR_HOME, SETTING_FONT_COLOR_SPEC, SETTING_FONT_COLOR_DEV,
@@ -110,8 +115,15 @@ public enum CommonProperty {
 		SETTING_FONT_COLOR_ADDITIONAL_PLAYER_MARKER_AWAY, SETTING_TACKLEZONES_PLAYER_MODE, SETTING_TACKLEZONES_OVERLAP,
 		SETTING_TACKLEZONES_SPECTATOR_MODE, SETTING_TACKLEZONES_CONTOUR, SETTING_TZ_COLOR_HOME, SETTING_TZ_COLOR_AWAY,
 		SETTING_CLICK_START_SKETCH, SETTING_CLICK_ADD_POINT, SETTING_CLICK_END_SKETCH, SETTING_BACKGROUND_MENTION,
-		SETTING_FONT_COLOR_MENTION, SETTING_AUTOCOMPLETE, SETTING_UI_FULLSCREEN, SETTING_SOUND_SPECTATOR_CAPTIONS
+		SETTING_FONT_COLOR_MENTION, SETTING_AUTOCOMPLETE, SETTING_UI_FULLSCREEN, SETTING_SOUND_SPECTATOR_CAPTIONS,
+		SETTING_DIALOG_KEY_DELAY, SETTING_DODGE_BLOCK
 	};
+
+	/**
+	 * User settings the server keeps in the game state of a running game, so steps can respect them.
+	 * They must be stored remotely, otherwise the server never receives them.
+	 */
+	public static final CommonProperty[] _SERVER_GAMEPLAY_SETTINGS = {SETTING_DODGE_BLOCK};
 
 	public static final CommonProperty[] COLOR_SETTINGS = {
 		SETTING_BACKGROUND_CHAT, SETTING_BACKGROUND_LOG,

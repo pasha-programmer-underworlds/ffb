@@ -48,6 +48,9 @@ public class DialogManager {
 					case RE_ROLL_PROPERTIES:
 						setDialogHandler(new DialogReRollPropertiesHandler(getClient()));
 						break;
+					case RE_ROLL_MODIFIER_CHOICE:
+						setDialogHandler(new DialogReRollModifierChoiceHandler(getClient()));
+						break;
 					case SKILL_USE:
 						setDialogHandler(new DialogSkillUseHandler(getClient()));
 						break;
@@ -174,6 +177,9 @@ public class DialogManager {
 						break;
 					case RE_ROLL_FOR_TARGETS:
 						setDialogHandler(new DialogReRollForTargetsHandler(getClient()));
+						break;
+					case RE_ROLL_FOR_TARGETS_PROPERTIES:
+						setDialogHandler(new DialogReRollForTargetsPropertiesHandler(getClient()));
 						break;
 					case RE_ROLL_BLOCK_FOR_TARGETS:
 						setDialogHandler(new DialogReRollBlockForTargetsHandler(getClient()));
