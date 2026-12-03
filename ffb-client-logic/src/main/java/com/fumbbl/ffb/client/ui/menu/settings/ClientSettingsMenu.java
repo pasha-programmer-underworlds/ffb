@@ -655,6 +655,7 @@ public class ClientSettingsMenu extends FfbMenu {
 	
 	private void createDialogKeyDelayMenu() {
 		JMenu dialogKeyDelayMenu = new JMenu(dimensionProvider, CommonProperty.SETTING_DIALOG_KEY_DELAY);
+        dialogKeyDelayMenu.setFont(getDefaultFont());
 		dialogKeyDelayMenu.setMnemonic(KeyEvent.VK_D);
 		add(dialogKeyDelayMenu);
 

@@ -63,40 +63,30 @@ public abstract class Dialog extends JInternalFrame implements IDialog, MouseLis
 
 	public void showDialog(IDialogCloseListener pCloseListener) {
 		fCloseListener = pCloseListener;
-		UserInterface userInterfaceOuter = getClient().getUserInterface();
-		fChatInputFocus = userInterfaceOuter.getChat().hasChatInputFocus();
-		userInterfaceOuter.getDesktop().add(Dialog.this);
-		setVisible(true);
-		moveToFront();
-		if (fChatInputFocus) {
-			userInterfaceOuter.getChat().requestChatInputFocus();
-		}
-
-        //Increasing speed of scrolling.
-        SwingUtilities.invokeLater(() -> {
-            for (java.awt.Component c : this.getComponents()) {
-                speedUpScrollingForAllJScrollPanes(c);
-            }
-        });
-		uiDispatcher.runOnUiThreadAndWait(() -> {
+        uiDispatcher.runOnUiThreadAndWait(() -> {
             UserInterface userInterface = getClient().getUserInterface();
-			fChatInputFocus = userInterface.getChat().hasChatInputFocus();
-			userInterface.getDesktop().add(Dialog.this);
-			if (blockBackgroundInteraction) {
-				if (!backgroundInteractionBlockRegistered) {
-					userInterface.beginBackgroundInteractionBlock();
-					backgroundInteractionBlockRegistered = true;
-				}
-				restoreBackgroundInteraction();
-				disableBackgroundInteraction(userInterface.getRootPane(), Dialog.this);
-			}
-			installKeyGuard();
-			setVisible(true);
-			moveToFront();
-			if (fChatInputFocus) {
-				userInterface.getChat().requestChatInputFocus();
-			}
-		});
+            fChatInputFocus = userInterface.getChat().hasChatInputFocus();
+            userInterface.getDesktop().add(Dialog.this);
+            if (blockBackgroundInteraction) {
+                if (!backgroundInteractionBlockRegistered) {
+                    userInterface.beginBackgroundInteractionBlock();
+                    backgroundInteractionBlockRegistered = true;
+                }
+                restoreBackgroundInteraction();
+                disableBackgroundInteraction(userInterface.getRootPane(), Dialog.this);
+            }
+            installKeyGuard();
+            setVisible(true);
+            moveToFront();
+            if (fChatInputFocus) {
+                userInterface.getChat().requestChatInputFocus();
+            }
+            SwingUtilities.invokeLater(() -> {
+                for (java.awt.Component c : this.getComponents()) {
+                    speedUpScrollingForAllJScrollPanes(c);
+                }
+            });
+        });
 	}
 
     private void speedUpScrollingForAllJScrollPanes(java.awt.Component comp) {

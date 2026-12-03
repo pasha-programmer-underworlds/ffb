@@ -28,9 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static com.fumbbl.ffb.CommonProperty.*;
-import static com.fumbbl.ffb.IClientPropertyValue.SETTING_HIGHLIGHT_ACTIVE_PLAYER_OFF;
 import static com.fumbbl.ffb.CommonProperty.SETTING_MARK_BLITZING_PLAYER;
-import static com.fumbbl.ffb.IClientPropertyValue.SETTING_HIGHLIGHT_ACTIVE_PLAYER_ON;
 import static com.fumbbl.ffb.CommonProperty.SETTING_AUTOMOVE;
 import static com.fumbbl.ffb.CommonProperty.SETTING_BLITZ_TARGET_PANEL;
 import static com.fumbbl.ffb.CommonProperty.SETTING_DODGE_BLOCK;
@@ -41,6 +39,7 @@ import static com.fumbbl.ffb.CommonProperty.SETTING_RANGEGRID;
 import static com.fumbbl.ffb.CommonProperty.SETTING_RE_ROLL_BALL_AND_CHAIN;
 import static com.fumbbl.ffb.CommonProperty.SETTING_RIGHT_CLICK_END_ACTION;
 import static com.fumbbl.ffb.CommonProperty.SETTING_MARK_ACTING_PLAYER_ACTION;
+import static com.fumbbl.ffb.IClientPropertyValue.*;
 import static java.util.Optional.ofNullable;
 
 public class GamePlayMenu extends FfbMenu {
@@ -464,6 +463,7 @@ public class GamePlayMenu extends FfbMenu {
 
 	private void createMarkActingPlayerActionMenu() {
 		JMenu markActingPlayerActionMenu = new JMenu(dimensionProvider, SETTING_MARK_ACTING_PLAYER_ACTION);
+        markActingPlayerActionMenu.setFont(getDefaultFont());
 		markActingPlayerActionMenu.setMnemonic(KeyEvent.VK_A);
 		add(markActingPlayerActionMenu);
 
@@ -523,6 +523,7 @@ public class GamePlayMenu extends FfbMenu {
 
 	private void createSkillSettingsMenu() {
 		skillSettingsMenuItem = new JMenuItem(dimensionProvider, "Skill settings");
+        skillSettingsMenuItem.setFont(getDefaultFont());
 		skillSettingsMenuItem.addActionListener(this);
 		add(skillSettingsMenuItem);
 	}
@@ -580,6 +581,7 @@ public class GamePlayMenu extends FfbMenu {
 	private void createGazePanelMenu() {
 		ButtonGroup gazeTargetPanelGroup = new ButtonGroup();
 		JMenu gazeTargetPanelMenu = new JMenu(dimensionProvider, SETTING_GAZE_TARGET_PANEL);
+        gazeTargetPanelMenu.setFont(getDefaultFont());
 		gazeTargetPanelMenu.setMnemonic(KeyEvent.VK_G);
 		add(gazeTargetPanelMenu);
 
