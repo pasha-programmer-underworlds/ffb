@@ -406,7 +406,7 @@ public class UserInterface extends JFrame implements WindowListener, IDialogClos
 		// replays do not update the thrown player, so it would not be removed again
 		if (getClient().getMode() != ClientMode.REPLAY && (replayer == null || !replayer.isReplaying())) {
 			UtilClientThrowTeamMate.updateThrownPlayer(getClient());
-			getFieldComponent().refresh();
+			getFieldComponent().refreshUi();
 		}
 		getGameMenuBar().init();
 
